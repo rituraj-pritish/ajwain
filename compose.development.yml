@@ -1,12 +1,13 @@
 services:
 
   client:
+    container_name: client
     build:
       context: ./client
       dockerfile: Dockerfile
       target: development
     environment:
-      - CI=true
+      CI: true
     ports: 
       - 3000:3000
     volumes:
@@ -17,12 +18,13 @@ services:
       - server
 
   server:
+    container_name: server
     build:
       context: ./server
       dockerfile: Dockerfile
       target: development
     environment:
-      - CI=true
+      CI: true
     ports:
       - 8000:8000
     volumes:
@@ -33,6 +35,7 @@ services:
       - mongo
 
   postgres:
+    container_name: postgres
     image: postgres:18
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -42,6 +45,7 @@ services:
       - postgres_data:${POSTGRES_VOLUME}
 
   mongo:
+    container_name: mongo
     image: mongodb/mongodb-community-server:8.0-ubi9-slim
     environment:
       MONGODB_INITDB_ROOT_USERNAME: ${MONGO_USER}

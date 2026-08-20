@@ -1,12 +1,16 @@
 import express from 'express'
 
+import authentication from '@/routes/authentication'
+
 const app = express()
 
 const PORT = process.env.PORT
 
-app.get('/', (req, res) => {
-    res.send('hello')
-})
+const ENDPOINTS = {
+    AUTHENTICATION: '/authentication'
+}
+
+app.use(ENDPOINTS.AUTHENTICATION, authentication)
 
 app.listen(
     PORT,

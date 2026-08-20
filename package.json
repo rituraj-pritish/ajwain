@@ -2,7 +2,7 @@
   "name": "ajwain",
   "version": "0.1.0",
   "scripts": {
-    "install": "pnpm run -r install --ignore-scripts",
+    "setup": "pnpm run -r setup --ignore-scripts",
     "dev": "pnpm run -r dev"
   }
 }

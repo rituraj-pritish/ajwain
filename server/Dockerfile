@@ -8,5 +8,5 @@ COPY . /app
 WORKDIR /app
 
 FROM base AS development
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store CI=true pnpm install --frozen-lockfile
 CMD ["pnpm", "dev"]
