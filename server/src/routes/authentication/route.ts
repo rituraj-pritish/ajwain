@@ -1,13 +1,13 @@
-import express from 'express'
+import express, { type Router } from 'express'
 
 import {
   authState,
   register,
   login,
   logout
-} from '@/routes/authentication/handlers'
+} from '@/routes/authentication/handlers/index.js'
 
-const router = express.Router()
+const router: Router = express.Router()
 
 router.use(express.json())
 

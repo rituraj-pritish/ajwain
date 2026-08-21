@@ -25,12 +25,16 @@ export const findOneInCollection = <Doc extends Document>(
   return  collection.findOne(document)
 }
 
-export const updateOneInCollection = <Doc extends Document>(
+export const updateOneInCollection = <Doc>(
   collection: Collection<Doc>,
   filter: Partial<Doc>,
   document: Doc
 ) => {
   return  collection.updateOne(filter, {$set: document})
+}
+
+export const deleteOneInCollection = (collection: Collection, filter) => {
+  return collection.deleteOne(filter)
 }
 
 export default db

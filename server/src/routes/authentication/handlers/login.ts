@@ -1,3 +1,5 @@
+import { type Request, type Response } from "express"
+
 import { addToSessions, findOneInSessions, updateOneInSessions } from "../collections.js"
 import { SESSION_COOKIE, SESSION_DURATION_IN_HOURS } from "../session.js"
 import { selectFromUsers } from "../tables.js"
@@ -33,15 +35,13 @@ export default async (req: Request, res: Response) => {
       })
     }
 
-
-
     res.cookie(
       SESSION_COOKIE, 
-      existingSession ? existingSession._id.toString() : session.insertedId.toString(), 
+      existingSession ? existingSession._id.toString() : session!.insertedId.toString(), 
       { maxAge: (1000 * 60 * 60) * SESSION_DURATION_IN_HOURS }
     )
     res.status(200).send({ message: 'Login Successful' })   
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).send({ message: 'Login unsuccessfull', error: error.message })   
     
   }

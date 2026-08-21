@@ -2,11 +2,11 @@ import crypto from 'node:crypto'
 
 import { ValidationError } from "./errors.js";
 
-export function capitalizeFirstLetter(string: string) {
+export const capitalizeFirstLetter = (string: string) => {
   return string.charAt(0).toUpperCase() + string.slice(1);
 }
 
-function isEmpty(value: string, field: string) {
+export const isEmpty = (value: string, field: string) => {
   if(!value || value.trim().length === 0) {
     throw new ValidationError(field, 'cannot be empty')
   }

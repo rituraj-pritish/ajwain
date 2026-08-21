@@ -1,4 +1,4 @@
-import { addToCollection, findOneInCollection, getCollection, updateOneInCollection } from "@/db/mongo.js";
+import { addToCollection, deleteOneInCollection, findOneInCollection, getCollection, updateOneInCollection } from "@/db/mongo.js";
 import type { Document, WithId } from "mongodb";
 
 
@@ -27,4 +27,8 @@ export const findOneInSessions = (doc: Partial<Session>): Promise<Session | null
 
 export const updateOneInSessions = (filter, document) => {
   return updateOneInCollection(collection, filter, document)
+}
+
+export const deleteOneInSessions = (filter) => {
+  return deleteOneInCollection(collection, filter)
 }

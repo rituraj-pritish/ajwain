@@ -1,3 +1,5 @@
+import { type Request, type Response } from "express"
+
 import { getSessionCookie } from "../session.js"
 import { ObjectId } from "mongodb"
 import { findOneInSessions } from "../collections.js"
@@ -17,8 +19,8 @@ export default async (req: Request, res: Response) => {
       throw new Error('session expired')
     }
 
-    res.send({email: session.email})
-  } catch (error) {
+    res.send({email: session.email, user_id: session.user_id})
+  } catch {
     res.status(401).send({message: 'Not Authenticated'})
   }
 }

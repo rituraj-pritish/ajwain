@@ -11,8 +11,8 @@ export const TABLES = {
   USERS: 'users'
 }
 
-export const insertIntoUsers = <User>(data: Omit<User, 'id'>) => {
-  return insertInto(TABLES.USERS, data)
+export const insertIntoUsers = <User>(data: Omit<User, 'id'>, returnStatement: string) => {
+  return insertInto(TABLES.USERS, data, returnStatement)
 }
 
 export const selectFromUsers = <User>(data: User) => {

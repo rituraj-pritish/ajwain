@@ -1,3 +1,5 @@
+import { type Request } from "express"
+
 export const SESSION_COOKIE = 'session'
 export const SESSION_DURATION_IN_HOURS = 1
 

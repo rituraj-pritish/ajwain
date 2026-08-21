@@ -1,28 +1,38 @@
-import { insertInto } from "@/db/postgres.js"
-import { getHash, validateEmail, validatePassword } from "../utils.js"
+import { type Request, type Response } from "express"
+
+import { getHash, isEmpty, validateEmail, validatePassword } from "../utils.js"
 import { ERROR_FIELD_PROPERTY, ValidationError } from "../errors.js"
 import { SESSION_COOKIE, SESSION_DURATION_IN_HOURS } from "../session.js"
 import { addToSessions } from "../collections.js"
+import { insertIntoUsers } from "../tables.js"
 
-export default async (req: Request, res: Response) => {
+type Body = {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export default async (req: Request<null, object, Body>, res: Response) => {
   const {
-    email, password 
+    name, email, password 
   } = req.body
   try {
+    isEmpty(name, 'name')
     validateEmail(email)
     validatePassword(password)
 
     const passwordHash = getHash(password)
 
-    await insertInto(
-      "USERS",
-      {email, password: passwordHash}
+    const [user] = await insertIntoUsers(
+      {name, email, password: passwordHash},
+      'returning id'
     )
 
     const ends_at = new Date()
     ends_at.setHours(ends_at.getHours() + SESSION_DURATION_IN_HOURS)
 
     const session = await addToSessions({
+        user_id: user.id,
         email,
         starts_at: new Date().toISOString(),
         ends_at: ends_at.toISOString()
