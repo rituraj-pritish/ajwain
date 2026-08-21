@@ -20,6 +20,15 @@ const eslintConfig = defineConfig([
     }
   },
   {
+    files: ["**/*.ts"],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: {
+        project: "./tsconfig.json", 
+      },
+    },
+  },
+  {
     rules: {
       "@stylistic/object-curly-spacing": ["error", "always"]
     }
