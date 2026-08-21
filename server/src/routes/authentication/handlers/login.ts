@@ -1,4 +1,4 @@
-import { addToSessions } from "../collections.js"
+import { addToSessions, findOneInSessions, updateOneInSessions } from "../collections.js"
 import { SESSION_COOKIE, SESSION_DURATION_IN_HOURS } from "../session.js"
 import { selectFromUsers } from "../tables.js"
 import { compareHash, validateEmail, validatePassword } from "../utils.js"
@@ -9,26 +9,40 @@ export default async (req: Request, res: Response) => {
     validatePassword(req.body.password)
 
     const [user] = await selectFromUsers({email: req.body.email})
-
     if(!user) throw new Error('Not Authenticated')
-
+      
     const doesPasswordMatch = compareHash(user.password, req.body.password)
 
     if(!doesPasswordMatch) throw new Error('Not Authenticated')
 
+    const existingSession = await findOneInSessions({email: req.body.email})
+    
     const ends_at = new Date()
     ends_at.setHours(ends_at.getHours() + SESSION_DURATION_IN_HOURS)
 
-    const session = await addToSessions({
+    let session
+    if(existingSession) {
+      await updateOneInSessions({email: req.body.email}, {
+        ends_at 
+      })
+    } else {
+      session = await addToSessions({
         email: req.body.email,
         starts_at: new Date().toISOString(),
         ends_at: ends_at.toISOString()
-    })
+      })
+    }
 
-    res.cookie(SESSION_COOKIE, session.insertedId.toString(), { maxAge: (1000 * 60 * 60) * SESSION_DURATION_IN_HOURS })
+
+
+    res.cookie(
+      SESSION_COOKIE, 
+      existingSession ? existingSession._id.toString() : session.insertedId.toString(), 
+      { maxAge: (1000 * 60 * 60) * SESSION_DURATION_IN_HOURS }
+    )
     res.status(200).send({ message: 'Login Successful' })   
   } catch (error) {
-    res.status(400).send({ message: 'Login unsuccessfull' })   
+    res.status(400).send({ message: 'Login unsuccessfull', error: error.message })   
     
   }
 }

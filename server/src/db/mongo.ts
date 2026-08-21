@@ -1,4 +1,4 @@
-import { MongoClient, type Document } from 'mongodb';
+import { Collection, MongoClient, type Document } from 'mongodb';
 import { mongo } from './index.js';
 
 const MONGODB_URI = process.env.MONGODB_URI!;
@@ -9,20 +9,28 @@ if(!MONGODB_URI) throw new Error('mongo connection uri "MONGODB_URI" is missing'
 const client = new MongoClient(MONGODB_URI)
 const db = client.db(MONGODB_DATABASE)
 
+export const getCollection = (collection: string) => mongo.collection(collection)
+
 export const addToCollection = <Doc extends Document>(
-  collection: string,
+  collection: Collection<Doc>,
   document: Doc
 ) => {
-  const col = mongo.collection(collection)
-  return  col.insertOne(document)
+  return  collection.insertOne(document)
 }
 
 export const findOneInCollection = <Doc extends Document>(
-  collection: string,
+  collection: Collection<Doc>,
   document: Doc
 ) => {
-  const col = mongo.collection(collection)
-  return  col.findOne(document)
+  return  collection.findOne(document)
+}
+
+export const updateOneInCollection = <Doc extends Document>(
+  collection: Collection<Doc>,
+  filter: Partial<Doc>,
+  document: Doc
+) => {
+  return  collection.updateOne(filter, {$set: document})
 }
 
 export default db

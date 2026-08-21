@@ -1,7 +1,6 @@
 import { insertInto } from "@/db/postgres.js"
 import { getHash, validateEmail, validatePassword } from "../utils.js"
 import { ERROR_FIELD_PROPERTY, ValidationError } from "../errors.js"
-import { addToCollection } from "@/db/mongo.js"
 import { SESSION_COOKIE, SESSION_DURATION_IN_HOURS } from "../session.js"
 import { addToSessions } from "../collections.js"
 

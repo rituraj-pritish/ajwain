@@ -42,11 +42,11 @@ export function validatePassword(password: string) {
   hasMinLength(password, 8, 'password')
 }
 
-export function getHash(data: crypto.BinaryLike) {
+export function getHash(data: string) {
   const HASH_ALGORITHM = 'sha-256'
   return crypto.hash(HASH_ALGORITHM, data)
 }
 
-export function compareHash(data: crypto.BinaryLike, hash: string) {
+export function compareHash(hash: crypto.BinaryLike, data: string) {
   return getHash(data) === hash;
 }

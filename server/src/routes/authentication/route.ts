@@ -3,7 +3,8 @@ import express from 'express'
 import {
   authState,
   register,
-  login
+  login,
+  logout
 } from '@/routes/authentication/handlers'
 
 const router = express.Router()
@@ -20,7 +21,7 @@ router.route('/')
   })
 
   .get(authState)
-
-  // .put(logout)
+  
+  .put(logout)
 
 export default router

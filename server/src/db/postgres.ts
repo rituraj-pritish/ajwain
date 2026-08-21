@@ -26,7 +26,7 @@ export const selectFrom =
 
   const query = `
     select * from ${table}
-    where (${keys.map(key => key).join(',')}) = (${values.map(val => "\"" + val + "\"").join(',')});
+    where (${keys.map(key => key).join(',')}) = (${values.map(val => "\'" + val + "\'").join(',')});
   `
 
   const {rows} = await pool.query<Row>(query)

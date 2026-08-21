@@ -1,6 +1,6 @@
 import express from 'express'
 
-import authentication from '@/routes/authentication'
+import authentication from '@/routes/authentication/route.js'
 
 const app = express()
 

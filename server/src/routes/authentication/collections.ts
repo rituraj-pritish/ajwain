@@ -1,4 +1,4 @@
-import { addToCollection, findOneInCollection } from "@/db/mongo.js";
+import { addToCollection, findOneInCollection, getCollection, updateOneInCollection } from "@/db/mongo.js";
 import type { Document, WithId } from "mongodb";
 
 
@@ -12,10 +12,19 @@ export const COLLECTIONS = {
   SESSIONS: 'sessions'
 }
 
+
+const collection = getCollection(COLLECTIONS.SESSIONS)
+
+collection.createIndex({ "email": 1 }, { unique: true });
+
 export const addToSessions = (doc: Omit<Session, '_id'>) => {
-  return addToCollection<Omit<Session, '_id'>>(COLLECTIONS.SESSIONS, doc)
+  return addToCollection<Omit<Session, '_id'>>(collection, doc)
 }
 
 export const findOneInSessions = (doc: Partial<Session>): Promise<Session | null> => {
-  return findOneInCollection(COLLECTIONS.SESSIONS, doc)
+  return findOneInCollection(collection, doc)
+}
+
+export const updateOneInSessions = (filter, document) => {
+  return updateOneInCollection(collection, filter, document)
 }
