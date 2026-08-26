@@ -4,20 +4,17 @@
 	"type": "module",
 	"scripts": {
 		"setup": "pnpm install",
-		"dev": "npx tsx watch --env-file=.env.development ./src",
+		"dev": "npx tsx watch --env-file=.env ./src",
 		"build": "tsc"
 	},
 	"dependencies": {
-		"express": "^5.2.1",
-		"mongodb": "^7.5.0",
-		"pg": "^8.23.0"
+		"express": "^5.2.1"
 	},
 	"devDependencies": {
 		"@stylistic/eslint-plugin": "^5.10.0",
 		"@tsconfig/node24": "^24.0.5",
 		"@types/express": "^5.0.6",
 		"@types/node": "^26.2.0",
-		"@types/pg": "^8.23.1",
 		"eslint": "^10.8.1",
 		"tsx": "^4.23.12",
 		"typescript": "^6.0.3",

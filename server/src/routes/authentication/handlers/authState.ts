@@ -1,7 +1,6 @@
 import { type Request, type Response } from "express"
 
 import { getSessionCookie } from "../session.js"
-import { ObjectId } from "mongodb"
 import { findOneInSessions } from "../collections.js"
 
 export default async (req: Request, res: Response) => {
@@ -10,9 +9,8 @@ export default async (req: Request, res: Response) => {
     if(!sessionId) throw new Error('session missing in cookies')
 
     const session = await findOneInSessions({
-      _id: new ObjectId(sessionId)
+      _id: sessionId
     })
-
     if(!session) throw new Error('session expired')
 
     if(new Date(session.ends_at).getTime() <= new Date().getTime()) {
@@ -20,7 +18,7 @@ export default async (req: Request, res: Response) => {
     }
 
     res.send({email: session.email, user_id: session.user_id})
-  } catch {
+  } catch(err) {
     res.status(401).send({message: 'Not Authenticated'})
   }
 }

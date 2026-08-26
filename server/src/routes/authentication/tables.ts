@@ -1,4 +1,7 @@
-import { insertInto, selectFrom } from "@/db/postgres.js"
+import { 
+  insertIntoTable, 
+  selectFromTable
+} from "@/db/postgres.js"
 
 export type User = {
   id: number,
@@ -11,10 +14,10 @@ export const TABLES = {
   USERS: 'users'
 }
 
-export const insertIntoUsers = <User>(data: Omit<User, 'id'>, returnStatement: string) => {
-  return insertInto(TABLES.USERS, data, returnStatement)
+export const insertIntoUsers = (data: Omit<User, 'id'>, columns: Partial<User>) => {
+  return insertIntoTable(TABLES.USERS, data, columns)
 }
 
-export const selectFromUsers = <User>(data: User) => {
-  return selectFrom(TABLES.USERS, data)
+export const selectFromUsers = (data: User) => {
+  return selectFromTable(TABLES.USERS, data)
 }

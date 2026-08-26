@@ -1,0 +1,71 @@
+name: fragile
+
+services:
+  client:
+    container_name: client
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      target: production
+    ports: 
+      - 3000:3000
+    depends_on:
+      - server
+
+  server:
+    container_name: server
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+      target: production
+    depends_on:
+      - postgres
+      - mongo
+
+  postgres:
+    container_name: postgres
+    build: 
+      context: ./postgres
+      dockerfile: Dockerfile
+      target: production
+    expose:
+      - 8010
+    depends_on: 
+      - postgresdb
+
+  mongo:
+    container_name: mongo
+    build: 
+      context: ./mongo
+      dockerfile: Dockerfile
+      target: production
+    expose:
+      - 8020
+    depends_on: 
+      - mongodb
+
+  postgresdb:
+    container_name: postgresdb
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ${POSTGRESDB_USER}
+      POSTGRES_PASSWORD: ${POSTGRESDB_PASSWORD}
+      POSTGRES_DB: ${POSTGRESDB_DATABASE}
+    volumes:
+      - postgres_data:${POSTGRESDB_VOLUME}
+
+  mongodb:
+    container_name: mongodb
+    image: mongodb/mongodb-community-server:8.0-ubi9-slim
+    environment:
+      MONGODB_INITDB_ROOT_USERNAME: ${MONGODB_USER}
+      MONGODB_INITDB_ROOT_PASSWORD: ${MONGODB_PASSWORD}
+      MONGODB_INITDB_DATABASE: ${MONGODB_DATABASE}
+    volumes:
+      - mongo_data:${MONGODB_VOLUME}
+
+volumes:
+  postgres_data:
+    driver: local
+  mongo_data:
+    driver: local

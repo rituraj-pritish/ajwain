@@ -3,8 +3,8 @@ import { type Request, type Response } from "express"
 import { getHash, isEmpty, validateEmail, validatePassword } from "../utils.js"
 import { ERROR_FIELD_PROPERTY, ValidationError } from "../errors.js"
 import { SESSION_COOKIE, SESSION_DURATION_IN_HOURS } from "../session.js"
-import { addToSessions } from "../collections.js"
 import { insertIntoUsers } from "../tables.js"
+import { addToSessions } from "../collections.js"
 
 type Body = {
   name: string;
@@ -23,19 +23,19 @@ export default async (req: Request<null, object, Body>, res: Response) => {
 
     const passwordHash = getHash(password)
 
-    const [user] = await insertIntoUsers(
+    const user = await insertIntoUsers(
       {name, email, password: passwordHash},
-      'returning id'
+      {id: true}
     )
 
     const ends_at = new Date()
     ends_at.setHours(ends_at.getHours() + SESSION_DURATION_IN_HOURS)
 
     const session = await addToSessions({
-        user_id: user.id,
-        email,
-        starts_at: new Date().toISOString(),
-        ends_at: ends_at.toISOString()
+      user_id: user.id,
+      email,
+      starts_at: new Date().toISOString(),
+      ends_at: ends_at.toISOString()
     })
 
     res.cookie(SESSION_COOKIE, session.insertedId.toString(), { maxAge: (1000 * 60 * 60) * SESSION_DURATION_IN_HOURS })

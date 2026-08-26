@@ -1,40 +1,99 @@
-import { Collection, MongoClient, type Document } from 'mongodb';
-import { mongo } from './index.js';
+const MONGO_URL = process.env.MONGO_URL;
+if(!MONGO_URL) throw new Error('mongodb endpoint url "MONGO_URL" is missing')
 
-const MONGODB_URI = process.env.MONGODB_URI!;
-const MONGODB_DATABASE = process.env.MONGODB_DATABASE;
-
-if(!MONGODB_URI) throw new Error('mongo connection uri "MONGODB_URI" is missing')
-
-const client = new MongoClient(MONGODB_URI)
-const db = client.db(MONGODB_DATABASE)
-
-export const getCollection = (collection: string) => mongo.collection(collection)
-
-export const addToCollection = <Doc extends Document>(
-  collection: Collection<Doc>,
-  document: Doc
+export const addToCollection = async (
+  collection: string,
+  body: object
 ) => {
-  return  collection.insertOne(document)
+  try {
+    const res = await fetch(MONGO_URL + '/collections/' + collection, {
+      method: 'post',
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        data: body
+      })
+    })
+    const data = await res.json()
+    if(!res.ok) throw data
+
+    return data
+  } catch (error) {
+    throw error
+  }
 }
 
-export const findOneInCollection = <Doc extends Document>(
-  collection: Collection<Doc>,
-  document: Doc
+export const findOneInCollection = async (
+  collection: string,
+  filter: object,
+  options?: object
 ) => {
-  return  collection.findOne(document)
+  try {
+    const res = await fetch(MONGO_URL + '/collections/' + collection, {
+      method: 'post',
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        filter,
+        options
+      })
+    })
+    const data = await res.json()
+    if(!res.ok) throw data
+
+    return data
+  } catch (error) {
+    console.log('er', error)
+    throw error
+  }
 }
 
-export const updateOneInCollection = <Doc>(
-  collection: Collection<Doc>,
-  filter: Partial<Doc>,
-  document: Doc
+export const updateOneInCollection = async (
+  collection: string,
+  filter: object,
+  data: object
 ) => {
-  return  collection.updateOne(filter, {$set: document})
+  console.log('fil', filter, data)
+  try {
+    const res = await fetch(MONGO_URL + '/collections/' + collection, {
+      method: 'put',
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        filter,
+        data
+      })
+    })
+    console.log('res', res)
+    const resData = await res.json()
+    if(!res.ok) throw resData
+
+    return resData
+  } catch (error) {
+    console.log('err', error)
+    throw error
+  }
 }
 
-export const deleteOneInCollection = (collection: Collection, filter) => {
-  return collection.deleteOne(filter)
-}
+export const deleteOneInCollection = async (collection: string, filter: object) => {
+  try {
+    const res = await fetch(MONGO_URL + '/collections/' + collection, {
+      method: 'delete',
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        filter
+      })
+    })
+    const resData = await res.json()
+    if(!res.ok) throw resData
 
-export default db
+    return resData
+  } catch (error) {
+    throw error
+  }
+}

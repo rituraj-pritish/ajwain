@@ -1,56 +1,63 @@
-import { Pool, type QueryResultRow} from 'pg'
+const POSTGRES_URL = process.env.POSTGRES_URL;
+if(!POSTGRES_URL) throw new Error('postgresdb endpoint url "POSTGRES_URL" is missing')
 
-const pool = new Pool()
-
-const client = await pool.connect()
-
-export const insertInto = 
-  async <Row extends QueryResultRow>(
+export const insertIntoTable = async (
     table: string, 
-    keyValPairs: object,
-    returnStatement: string = ''
-  ): 
-    Promise<Row[]> => {
-  const keys = Object.keys(keyValPairs)
-  const values = Object.values(keyValPairs)
-
-   const query = {
-      text: `INSERT INTO ${table} (${keys.map(key => key).join(',')}) VALUES(${keys.map((_, idx) => '$' + (idx + 1)).join(',')}) ${returnStatement}`,
-      values: values,
-    }
- 
-    const {rows} = await pool.query<Row>(query)
-
-    return rows
-}
-
-export const selectFrom = 
-  async <Row extends QueryResultRow>(table: string, keyValPairs: object):
-    Promise<Row[]> => {
-  const keys = Object.keys(keyValPairs)
-  const values = Object.values(keyValPairs)
-
-  const query = `
-    select * from ${table}
-    where (${keys.map(key => key).join(',')}) = (${values.map(val => "\'" + val + "\'").join(',')});
-  `
-
-  const {rows} = await pool.query<Row>(query)
-
-  return rows
-}
-
-export const transaction = async () => {
+    data: object,
+    columns: object
+  ) => {
   try {
-    await client.query('BEGIN')
-    
-    await client.query('COMMIT')
+    const res = await fetch(POSTGRES_URL + '/tables/' + table, {
+      method: 'post',
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        data,
+        columns
+      })
+    })
+    const resData = await res.json()
+    if(!res.ok) throw resData
+
+    return data
   } catch (error) {
-    await client.query('ROLLBACK')
     throw error
-  } finally {
-    client.release()
   }
 }
 
-export default pool
+export const selectFromTable = async (table: string, filter: object, columns?: object) => {
+  try {
+    const res = await fetch(POSTGRES_URL + '/tables/' + table, {
+      method: 'post',
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        filter,
+        columns
+      })
+    })
+    const resData = await res.json()
+    if(!res.ok) throw resData
+
+    return resData
+  } catch (error) {
+    throw error
+  }
+}
+
+// export const transaction = async () => {
+//   try {
+//     await client.query('BEGIN')
+    
+//     await client.query('COMMIT')
+//   } catch (error) {
+//     await client.query('ROLLBACK')
+//     throw error
+//   } finally {
+//     client.release()
+//   }
+// }
+
+// export default pool

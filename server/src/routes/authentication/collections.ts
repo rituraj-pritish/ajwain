@@ -1,8 +1,13 @@
-import { addToCollection, deleteOneInCollection, findOneInCollection, getCollection, updateOneInCollection } from "@/db/mongo.js";
-import type { Document, WithId } from "mongodb";
+import { 
+  addToCollection,
+  findOneInCollection,
+  updateOneInCollection, 
+  deleteOneInCollection, 
+} from "@/db/mongo.js";
 
 
-type Session = WithId<Document> & {
+type Session = {
+  user_id: number;
   email: string;
   starts_at: string;
   ends_at: string;
@@ -12,23 +17,20 @@ export const COLLECTIONS = {
   SESSIONS: 'sessions'
 }
 
+// collection.createIndex({ "email": 1 }, { unique: true });
 
-const collection = getCollection(COLLECTIONS.SESSIONS)
-
-collection.createIndex({ "email": 1 }, { unique: true });
-
-export const addToSessions = (doc: Omit<Session, '_id'>) => {
-  return addToCollection<Omit<Session, '_id'>>(collection, doc)
+export const addToSessions = (body: Omit<Session, '_id'>) => {
+  return addToCollection(COLLECTIONS.SESSIONS, body)
 }
 
-export const findOneInSessions = (doc: Partial<Session>): Promise<Session | null> => {
-  return findOneInCollection(collection, doc)
+export const findOneInSessions = (filter: Partial<Session>): Promise<Session | null> => {
+  return findOneInCollection(COLLECTIONS.SESSIONS, filter)
 }
 
-export const updateOneInSessions = (filter, document) => {
-  return updateOneInCollection(collection, filter, document)
+export const updateOneInSessions = (filter, data) => {
+  return updateOneInCollection(COLLECTIONS.SESSIONS, filter, data)
 }
 
 export const deleteOneInSessions = (filter) => {
-  return deleteOneInCollection(collection, filter)
+  return deleteOneInCollection(COLLECTIONS.SESSIONS, filter)
 }
