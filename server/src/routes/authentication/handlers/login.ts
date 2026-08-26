@@ -16,22 +16,18 @@ export default async (req: Request, res: Response) => {
     const doesPasswordMatch = compareHash(user.password, req.body.password)
 
     if(!doesPasswordMatch) throw new Error('Not Authenticated')
-      console.log('3')
     
     const existingSession = await findOneInSessions({email: req.body.email})
-      console.log('4')
-    
+
     const ends_at = new Date()
     ends_at.setHours(ends_at.getHours() + SESSION_DURATION_IN_HOURS)
 
     let session
-    if(existingSession) {
-      console.log('1')
+    if(existingSession?.user_id) {
       await updateOneInSessions({email: req.body.email}, {
         ends_at 
       })
     } else {
-      console.log('2')
       session = await addToSessions({
         user_id: user.id,
         email: req.body.email,
@@ -47,7 +43,6 @@ export default async (req: Request, res: Response) => {
     )
     res.status(200).send({ message: 'Login Successful' })   
   } catch (error: any) {
-    console.log('err', error)
     res.status(400).send({ message: 'Login unsuccessfull', error: error.message })   
   }
 }

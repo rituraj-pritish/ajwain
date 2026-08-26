@@ -45,7 +45,7 @@ const findOne = async (req, res) => {
         const formattedFilter = formatFilter(filter)
 
         const resp = await collection.findOne(formattedFilter, options)
-        res.send(resp)
+        res.send(resp || {})
     } catch (error) {
         res.statusCode = 400
         res.send(error)
@@ -68,9 +68,25 @@ const updateOne = async (req, res) => {
     }
 }
 
+const deleteOne = async (req, res) => {
+    const {name} = req.params
+    const {filter} = req.body
+    try {
+        const collection = db.collection(name)
+
+        const formattedFilter = formatFilter(filter)
+
+        await collection.deleteOne(formattedFilter)
+        res.sendStatus(200)
+    } catch (error) {
+        res.statusCode = 400
+        res.send(error)
+    }
+}
+
 collectionRouter.route('/:name')
     .post((req, res) => {
-       const {filter, data} = req.body
+       const {filter} = req.body
 
        if(filter) {
             findOne(req, res)
@@ -80,6 +96,8 @@ collectionRouter.route('/:name')
     })
 
     .put(updateOne)
+
+    .delete(deleteOne)
 
 app.use('/collections', collectionRouter)
 

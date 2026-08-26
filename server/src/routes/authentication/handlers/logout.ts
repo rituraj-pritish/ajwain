@@ -5,21 +5,20 @@ import { deleteOneInSessions } from "../collections.js"
 
 export default async (req: Request, res: Response) => {
   try {
-    const response = await fetch(process.env.BASE_URL + '/authentication', {
+    const response = await fetch(process.env.AUTHENTICATION_ENDPOINT!, {
       headers: {
         Cookie: req.headers.cookie!
       }
     })
-    
     if(!response.ok) throw new Error('Not authenticated')
-
     const data = await response.json()
 
     await deleteOneInSessions({email: data.email})
 
     res.clearCookie(SESSION_COOKIE)
     res.send(200)
-  } catch {
-    res.sendStatus(400)
+  } catch (error) {
+    res.statusCode = 400
+    res.send(error)
   }
 }

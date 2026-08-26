@@ -20,8 +20,9 @@ export const insertIntoTable = async (
     const resData = await res.json()
     if(!res.ok) throw resData
 
-    return data
+    return resData
   } catch (error) {
+    console.log('err', error)
     throw error
   }
 }

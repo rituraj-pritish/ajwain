@@ -3,8 +3,8 @@ import { Pool } from 'pg'
 
 const PORT = process.env.PORT
 
+
 const pool = new Pool()
-const client = await pool.connect()
 
 const app = express()
 app.use(express.json())
@@ -14,13 +14,12 @@ const tablesRouter = express.Router()
 const insert = async (req, res) => {
     const {name} = req.params
     const {data, columns = {}} = req.body
- 
     try {
         const keys = Object.keys(data)
         const values = Object.values(data)
 
         const query = {
-            text: `INSERT INTO ${name} (${keys.map(key => key).join(',')}) VALUES(${keys.map((_, idx) => '$' + (idx + 1)).join(',')}) returning ${Object.keys(columns).map(column => column).join(',')}`,
+            text: `INSERT INTO ${name} (${keys.map(key => key).join(',')}) VALUES(${keys.map((_, idx) => '$' + (idx + 1)).join(',')})` + (Object.keys(columns).length > 0 ? ` returning ${Object.keys(columns).map(column => column).join(',')}` : ''),
             values: values,
         }
         
@@ -30,8 +29,8 @@ const insert = async (req, res) => {
             res.send(rows[0])
         } else {
             res.statusCode = 200
+            res.send({})
         }
-        res.end()
     } catch (error) {
         res.statusCode = 400
         res.send(error)

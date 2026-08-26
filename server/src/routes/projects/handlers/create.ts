@@ -1,5 +1,7 @@
 import { type Request, type Response } from "express"
 
+import { insertIntoProjects, insertIntoUserProjects } from "../tables.js"
+
 export default async (req: Request, res: Response) => {
   const {
     projectName,
@@ -8,20 +10,27 @@ export default async (req: Request, res: Response) => {
     password
   } = req.body
   try {
-    // create user
-    const response = await fetch(process.env.AUTHENTICATION_ENDPOINT, {
-      method: 'POST',
-      body: JSON.stringify({name, email, password, type: 'register'}),
+    const userRes = await fetch(process.env.AUTHENTICATION_ENDPOINT!, {
+      method: 'post',
       headers: {
         'Content-Type': 'application/json'
-      }
+      },
+      body: JSON.stringify({name, email, password, type: 'register'}),
     })
+    const userData = await userRes.json()
+    if(!userRes.ok) throw userData
+    
+    const project = await insertIntoProjects(
+      {name: projectName},
+      {id: true}
+    )
 
-    console.log('res', response)
-    // create project
-    // return project
-    // all in transaction
+    await insertIntoUserProjects(
+      {email, project_id: project.id}
+    )
+
+    res.status(200).end()
   } catch (error) {
-    console.log('err', error)
+    res.status(500).send(error)
   }
 }

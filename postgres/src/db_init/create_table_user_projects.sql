@@ -1,6 +1,6 @@
 
 create table if not exists user_projects (
-  user_id int references users(id),
+  email text references users(email),
   project_id int references projects(id),
-  primary key (user_id, project_id)
+  primary key (email, project_id)
 );

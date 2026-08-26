@@ -27,7 +27,7 @@ export const addToCollection = async (
 export const findOneInCollection = async (
   collection: string,
   filter: object,
-  options?: object
+  options: object = {}
 ) => {
   try {
     const res = await fetch(MONGO_URL + '/collections/' + collection, {
@@ -45,7 +45,6 @@ export const findOneInCollection = async (
 
     return data
   } catch (error) {
-    console.log('er', error)
     throw error
   }
 }
@@ -55,7 +54,6 @@ export const updateOneInCollection = async (
   filter: object,
   data: object
 ) => {
-  console.log('fil', filter, data)
   try {
     const res = await fetch(MONGO_URL + '/collections/' + collection, {
       method: 'put',
@@ -67,13 +65,11 @@ export const updateOneInCollection = async (
         data
       })
     })
-    console.log('res', res)
     const resData = await res.json()
     if(!res.ok) throw resData
 
     return resData
   } catch (error) {
-    console.log('err', error)
     throw error
   }
 }
@@ -89,10 +85,7 @@ export const deleteOneInCollection = async (collection: string, filter: object) 
         filter
       })
     })
-    const resData = await res.json()
-    if(!res.ok) throw resData
-
-    return resData
+    if(!res.ok) throw res
   } catch (error) {
     throw error
   }
